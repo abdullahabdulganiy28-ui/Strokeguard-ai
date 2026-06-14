@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#1a1a2e"/>
+<link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;STROKEGUARD AI&quot;,&quot;short_name&quot;:&quot;StrokeGuard&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%231a1a2e&quot;,&quot;theme_color&quot;:&quot;%23C0392B&quot;,&quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231a1a2e'/%3E%3Cpath d='M2 20 L10 20 L14 8 L18 30 L22 16 L26 24 L30 20 L38 20' stroke='%23C0392B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E&quot;,&quot;sizes&quot;:&quot;192x192&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;}]}"/>
+<title>STROKEGUARD AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#C0392B;--red-light:#E74C3C;--red-dim:#fdf0ef;
+  --dark:#1a1a2e;--mid:#16213e;--white:#fff;--grey:#f5f5f8;
+  --text:#1a1a2e;--muted:#6b6b80;--border:#e0e0ea;
+  --success:#27ae60;--warn:#f0a500;
+  --green1:#e8f8f0;--orange1:#fff8e1;
+}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'Inter',sans-serif;background:var(--grey);color:var(--text);-webkit-font-smoothing:antialiased}
+
+/* ===== SCREENS ===== */
+.screen{display:none;min-height:100vh;min-height:100dvh}
+.screen.active{display:block}
+#screen-splash.active,#screen-login.active,#screen-signup.active{display:flex;flex-direction:column}
+
+/* ===== SPLASH SCREEN ===== */
+#screen-splash{
+  background:linear-gradient(160deg,#0f3460 0%,#1a6b4a 40%,#e8f5e9 100%);
+  align-items:center;justify-content:flex-end;position:relative;overflow:hidden;
+}
+.splash-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 20%,rgba(255,255,255,0.12) 0%,transparent 50%),
+    radial-gradient(circle at 80% 70%,rgba(192,57,43,0.18) 0%,transparent 50%),
+    radial-gradient(circle at 50% 50%,rgba(39,174,96,0.1) 0%,transparent 60%);
+}
+.splash-illustration{
+  position:absolute;top:0;left:0;right:0;bottom:30%;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:20px;padding:40px 24px 0;
+}
+.splash-circles{position:relative;width:200px;height:200px}
+.splash-circle{
+  position:absolute;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.sc1{width:200px;height:200px;background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.15);top:0;left:0}
+.sc2{width:150px;height:150px;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);top:25px;left:25px}
+.sc3{width:100px;height:100px;background:rgba(192,57,43,0.85);top:50px;left:50px;box-shadow:0 8px 32px rgba(192,57,43,0.4)}
+.splash-pulse-svg{animation:pulseGlow 2s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px rgba(255,255,255,0.5))}50%{transform:scale(1.08);filter:drop-shadow(0 0 16px rgba(255,255,255,0.9))}}
+.splash-icons{display:flex;gap:24px;margin-top:16px}
+.splash-icon-badge{
+  width:52px;height:52px;border-radius:14px;
+  background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.25);
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+  backdrop-filter:blur(8px);animation:float 3s ease-in-out infinite;
+}
+.splash-icon-badge:nth-child(2){animation-delay:0.4s}
+.splash-icon-badge:nth-child(3){animation-delay:0.8s}
+.splash-icon-badge:nth-child(4){animation-delay:1.2s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.splash-bottom{
+  position:relative;z-index:2;
+  background:var(--white);border-radius:28px 28px 0 0;
+  padding:32px 28px 48px;width:100%;max-width:520px;align-self:center;
+  box-shadow:0 -8px 40px rgba(0,0,0,0.15);
+}
+.splash-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--red-dim);color:var(--red);
+  border-radius:20px;padding:4px 12px;font-size:0.72rem;
+  font-family:'Space Grotesk',sans-serif;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px;
+}
+.splash-bottom h1{
+  font-family:'Space Grotesk',sans-serif;font-size:1.7rem;font-weight:700;
+  line-height:1.2;margin-bottom:10px;color:var(--dark);
+}
+.splash-bottom h1 span{color:var(--red)}
+.splash-bottom p{font-size:0.85rem;color:var(--muted);line-height:1.6;margin-bottom:28px}
+.splash-btn-group{display:flex;flex-direction:column;gap:12px}
+.btn-splash-primary{
+  width:100%;padding:16px;background:var(--red);color:white;
+  font-family:'Space Grotesk',sans-serif;font-size:0.95rem;font-weight:700;
+  border:none;border-radius:14px;cursor:pointer;transition:all 0.2s;
+  box-shadow:0 4px 16px rgba(192,57,43,0.3);
+}
+.btn-splash-primary:hover{background:var(--red-light);transform:translateY(-1px)}
+.btn-splash-secondary{
+  width:100%;padding:15px;background:transparent;color:var(--dark);
+  font-family:'Space Grotesk',sans-serif;font-size:0.95rem;font-weight:700;
+  border:2px solid var(--border);border-radius:14px;cursor:pointer;transition:all 0.2s;
+}
+.btn-splash-secondary:hover{border-color:var(--dark);background:var(--grey)}
+.splash-footer{text-align:center;margin-top:16px;font-size:0.72rem;color:var(--muted)}
+.splash-dots{display:flex;gap:6px;justify-content:center;margin-bottom:20px}
+.splash-dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.splash-dot.active{background:var(--red);width:24px;border-radius:4px}
+
+/* ===== SHARED AUTH STYLES ===== */
+.auth-topbar{
+  background:var(--dark);padding:16px 24px;
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.auth-brand{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:white}
+.auth-brand span{color:var(--red-light)}
+.auth-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:24px 16px 40px}
+.auth-card{background:var(--white);border-radius:20px;width:100%;max-width:480px;padding:28px 24px;box-shadow:0 4px 24px rgba(0,0,0,0.07)}
+
+/* ===== LOGIN ===== */
+#screen-login{background:var(--grey)}
+.login-logo{text-align:center;margin-bottom:22px}
+.login-logo-icon{width:56px;height:56px;background:var(--dark);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.login-logo h2{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700}
+.login-logo h2 span{color:var(--red)}
+.login-logo p{font-size:0.8rem;color:var(--muted);margin-top:3px}
+.err-box{background:#fff0f0;border:1.5px solid var(--red);border-radius:8px;padding:10px 13px;font-size:0.78rem;color:var(--red);font-weight:600;font-family:'Space Grotesk',sans-serif;display:none;margin-bottom:14px}
+.err-box.show{display:block}
+.success-box{background:#eafaf1;border:1.5px solid var(--success);border-radius:8px;padding:10px 13px;font-size:0.78rem;color:var(--success);font-weight:600;font-family:'Space Grotesk',sans-serif;display:none;margin-bottom:14px}
+.success-box.show{display:block}
+
+/* ===== FORM FIELDS ===== */
+.f{margin-bottom:15px}
+.f label{display:block;font-size:0.79rem;font-weight:600;font-family:'Space Grotesk',sans-serif;margin-bottom:5px}
+.f label .opt{font-weight:400;color:var(--muted);font-family:'Inter',sans-serif}
+.f input,.f select{
+  width:100%;padding:12px 14px;border:2px solid var(--border);
+  border-radius:10px;font-family:'Inter',sans-serif;font-size:0.85rem;
+  color:var(--text);background:var(--white);outline:none;transition:border-color 0.15s;
+  appearance:none;-webkit-appearance:none;
+}
+.f input:focus,.f select:focus{border-color:var(--red)}
+.f input.err,.f select.err{border-color:var(--red)}
+.f-err{font-size:0.71rem;color:var(--red);margin-top:4px;display:none}
+.f-err.show{display:block}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sel-wrap{position:relative}
+.sel-wrap::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+
+/* Password */
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:44px}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:4px;line-height:1}
+.pw-strength{margin-top:5px;height:4px;border-radius:4px;background:var(--border);overflow:hidden}
+.pw-bar{height:100%;border-radius:4px;transition:all 0.3s;width:0%}
+.pw-bar.weak{background:var(--red);width:33%}
+.pw-bar.fair{background:var(--warn);width:66%}
+.pw-bar.strong{background:var(--success);width:100%}
+.pw-lbl{font-size:0.67rem;margin-top:3px;font-weight:600;font-family:'Space Grotesk',sans-serif}
+.pw-lbl.weak{color:var(--red)}.pw-lbl.fair{color:var(--warn)}.pw-lbl.strong{color:var(--success)}
+
+/* Buttons */
+.btn-p{width:100%;padding:14px;background:var(--red);color:white;font-family:'Space Grotesk',sans-serif;font-size:0.92rem;font-weight:700;border:none;border-radius:12px;cursor:pointer;transition:background 0.18s;margin-top:8px}
+.btn-p:hover{background:var(--red-light)}
+.btn-p:disabled{background:#ccc;cursor:not-allowed}
+.btn-b{width:100%;padding:12px;background:transparent;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.18s;margin-top:10px}
+.btn-b:hover{border-color:var(--text);color:var(--text)}
+.link-row{text-align:center;margin-top:16px;font-size:0.8rem;color:var(--muted)}
+.link-row a{color:var(--red);font-weight:600;cursor:pointer;text-decoration:none}
+
+/* ===== SIGNUP STEPS ===== */
+#screen-signup{background:var(--grey)}
+.ob-progress{margin-bottom:24px}
+.ob-steps{display:flex;align-items:center;margin-bottom:8px}
+.ob-dot{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:0.7rem;font-weight:700;color:var(--muted);flex-shrink:0;transition:all 0.3s;z-index:1}
+.ob-dot.active{background:var(--red);color:white;box-shadow:0 0 0 4px var(--red-dim)}
+.ob-dot.done{background:var(--success);color:white}
+.ob-line{flex:1;height:2px;background:var(--border);transition:background 0.3s}
+.ob-line.done{background:var(--success)}
+.ob-prog-lbl{font-size:0.73rem;color:var(--muted)}
+.ob-prog-lbl strong{color:var(--text);font-weight:600}
+.sp{display:none}.sp.active{display:block}
+.step-title{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:5px}
+.step-sub{font-size:0.81rem;color:var(--muted);margin-bottom:22px;line-height:1.5}
+
+/* OTP box */
+.otp-wrap{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.otp-inp{width:48px;height:56px;text-align:center;font-size:1.3rem;font-family:'Space Grotesk',sans-serif;font-weight:700;border:2px solid var(--border);border-radius:12px;outline:none;transition:border-color 0.15s;background:var(--white)}
+.otp-inp:focus{border-color:var(--red)}
+.otp-timer{text-align:center;font-size:0.78rem;color:var(--muted);margin-top:6px}
+.otp-timer span{color:var(--red);font-weight:700}
+
+/* Toggle / Role cards */
+.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.tc{border:2px solid var(--border);border-radius:12px;padding:13px 10px;cursor:pointer;transition:all 0.18s;text-align:center}
+.tc:hover{border-color:#bbb}.tc.sel{border-color:var(--red);background:var(--red-dim)}
+.tc .ti{font-size:1.3rem;margin-bottom:5px}.tc .tl{font-family:'Space Grotesk',sans-serif;font-size:0.76rem;font-weight:600;line-height:1.3}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:6px}
+.rc{border:2px solid var(--border);border-radius:12px;padding:14px 10px;cursor:pointer;transition:all 0.18s;text-align:center}
+.rc:hover{border-color:#bbb}.rc.sel{border-color:var(--red);background:var(--red-dim)}
+.rc .ri{font-size:1.6rem;margin-bottom:7px}.rc .rl{font-family:'Space Grotesk',sans-serif;font-size:0.78rem;font-weight:700}
+.rc .rs{font-size:0.68rem;color:var(--muted);margin-top:2px}
+
+/* Success */
+.suc-wrap{text-align:center;padding:12px 0}
+.suc-icon{width:72px;height:72px;background:#eafaf1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.9rem;margin:0 auto 16px;animation:pop 0.4s ease}
+@keyframes pop{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.suc-wrap h2{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.suc-wrap p{font-size:0.81rem;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.sum-box{background:var(--grey);border-radius:12px;padding:13px 15px;text-align:left;margin-bottom:20px}
+.sum-row{display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;padding:5px 0}
+.sum-row:not(:last-child){border-bottom:1px solid var(--border)}
+.sum-row .sl{color:var(--muted);font-weight:500}.sum-row .sv{font-weight:600;color:var(--text);font-family:'Space Grotesk',sans-serif}
+
+/* ===== MAIN APP ===== */
+#screen-app{background:var(--grey)}
+.app-header{background:var(--dark);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.app-hdr-l{display:flex;align-items:center;gap:10px}
+.app-brand{font-family:'Space Grotesk',sans-serif;font-size:0.93rem;font-weight:700;color:white}
+.app-brand span{color:var(--red-light)}
+.app-sub{font-size:0.68rem;color:#aab;margin-top:1px}
+.emg-pill{background:var(--red);color:white;border:none;border-radius:20px;padding:7px 13px;font-size:0.73rem;font-family:'Space Grotesk',sans-serif;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.emg-pill:hover{background:var(--red-light)}
+.emg-banner{background:#fff0f0;border-bottom:2px solid var(--red);padding:12px 20px;display:none;align-items:center;justify-content:space-between;gap:12px}
+.emg-banner.show{display:flex}
+.emg-num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.88rem;color:var(--red)}
+.emg-lbl{font-size:0.74rem;color:var(--text)}
+.emg-call{background:var(--red);color:white;border:none;border-radius:8px;padding:9px 16px;font-family:'Space Grotesk',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;-webkit-tap-highlight-color:transparent}
+.emg-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:6px}
+.disc{background:#fff3cd;border-left:4px solid var(--warn);padding:8px 20px;font-size:0.72rem;color:#7a5800;text-align:center}
+.app-tabs{background:var(--white);border-bottom:2px solid var(--border);padding:0 16px;display:flex;overflow-x:auto;position:sticky;top:57px;z-index:99}
+.app-tabs::-webkit-scrollbar{display:none}
+.tab-btn{padding:12px 13px;font-family:'Space Grotesk',sans-serif;font-size:0.74rem;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;transition:all 0.2s;margin-bottom:-2px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab-btn.active{color:var(--red);border-bottom-color:var(--red)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.ac{max-width:680px;margin:0 auto;padding:20px 14px}
+.card{background:var(--white);border-radius:14px;padding:18px 16px;border:1px solid var(--border);margin-bottom:14px}
+.ct{font-family:'Space Grotesk',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:4px}
+.cs{font-size:0.77rem;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.abp{width:100%;padding:13px;background:var(--red);color:white;font-family:'Space Grotesk',sans-serif;font-size:0.87rem;font-weight:700;border:none;border-radius:12px;cursor:pointer;transition:background 0.18s}
+.abp:hover{background:var(--red-light)}.abp:disabled{background:#ccc;cursor:not-allowed}
+.af{margin-bottom:12px}
+.af label{display:block;font-size:0.75rem;font-weight:600;font-family:'Space Grotesk',sans-serif;margin-bottom:4px}
+.af input,.af select{width:100%;padding:10px 13px;border:2px solid var(--border);border-radius:10px;font-family:'Inter',sans-serif;font-size:0.82rem;color:var(--text);background:var(--white);outline:none;transition:border-color 0.15s;appearance:none;-webkit-appearance:none}
+.af input:focus,.af select:focus{border-color:var(--red)}
+.af-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.asel{position:relative}.asel::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:0.85rem}
+
+/* Symptom checker */
+.sym-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+@media(max-width:400px){.sym-grid{grid-template-columns:1fr}}
+.sym-card{background:var(--white);border:2px solid var(--border);border-radius:11px;padding:11px 12px;cursor:pointer;transition:all 0.18s;display:flex;align-items:flex-start;gap:8px;-webkit-tap-highlight-color:transparent}
+.sym-card.sel{border-color:var(--red);background:var(--red-dim)}
+.sym-icon{font-size:1.15rem;flex-shrink:0}
+.sym-lbl{font-family:'Space Grotesk',sans-serif;font-size:0.76rem;font-weight:600;line-height:1.3}
+.sym-sub{font-size:0.66rem;color:var(--muted);margin-top:2px}
+.res-box{border-radius:11px;padding:15px 16px;display:none;border:2px solid;line-height:1.6;margin-top:13px}
+.res-box.show{display:block}
+.res-box.critical{background:#fff0f0;border-color:var(--red)}
+.res-box.warning{background:#fffbf0;border-color:var(--warn)}
+.res-box.safe{background:#f0fff4;border-color:var(--success)}
+.res-box h3{font-family:'Space Grotesk',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:8px}
+.res-box p{font-size:0.78rem;margin-bottom:6px}
+.res-box ul{font-size:0.78rem;padding-left:16px}
+.res-box ul li{margin-bottom:3px}
+.rst-btn{margin-top:10px;padding:8px 15px;background:transparent;border:2px solid var(--red);color:var(--red);font-family:'Space Grotesk',sans-serif;font-size:0.77rem;font-weight:600;border-radius:8px;cursor:pointer}
+.rst-btn:hover{background:var(--red);color:white}
+
+/* Chat */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 220px);height:calc(100dvh - 220px);min-height:340px}
+.chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.msg{display:flex;gap:7px;max-width:90%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;flex-shrink:0}
+.msg.bot .msg-av{background:var(--dark)}
+.msg.user .msg-av{background:var(--red);color:white;font-size:0.62rem;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.msg-bub{padding:9px 12px;border-radius:13px;font-size:0.8rem;line-height:1.55}
+.msg.bot .msg-bub{background:var(--white);border:1px solid var(--border);border-bottom-left-radius:3px}
+.msg.user .msg-bub{background:var(--dark);color:white;border-bottom-right-radius:3px}
+.typing-dots{display:flex;gap:4px;padding:9px 12px;background:var(--white);border:1px solid var(--border);border-radius:13px;border-bottom-left-radius:3px;width:fit-content}
+.typing-dots span{width:6px;height:6px;background:var(--muted);border-radius:50%;animation:bounce 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.qp{display:flex;flex-wrap:wrap;gap:5px;padding:7px 0}
+.qb{padding:5px 10px;background:var(--white);border:1px solid var(--border);border-radius:20px;font-size:0.69rem;font-family:'Space Grotesk',sans-serif;font-weight:500;cursor:pointer;color:var(--text);transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+.qb:hover{border-color:var(--red);color:var(--red)}
+.chat-input-row{display:flex;gap:7px;align-items:flex-end;padding-top:8px;border-top:1px solid var(--border)}
+.chat-inp{flex:1;padding:9px 12px;border:2px solid var(--border);border-radius:11px;font-family:'Inter',sans-serif;font-size:0.81rem;resize:none;max-height:76px;outline:none;transition:border-color 0.15s;background:var(--white)}
+.chat-inp:focus{border-color:var(--red)}
+.send-btn{width:38px;height:38px;background:var(--red);border:none;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.15s;-webkit-tap-highlight-color:transparent}
+.send-btn:hover{background:var(--red-light)}.send-btn:disabled{background:#ccc;cursor:not-allowed}
+
+/* BP log */
+.bp-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.bp-box{background:var(--grey);border-radius:11px;padding:12px;text-align:center}
+.bp-box label{display:block;font-size:0.66rem;font-weight:700;font-family:'Space Grotesk',sans-serif;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em}
+.bp-inp{width:100%;text-align:center;font-size:1.4rem;font-family:'Space Grotesk',sans-serif;font-weight:700;border:2px solid var(--border);border-radius:9px;padding:8px;background:var(--white);color:var(--text);outline:none;transition:border-color 0.15s}
+.bp-inp:focus{border-color:var(--red)}
+.bp-unit{font-size:0.65rem;color:var(--muted);margin-top:2px}
+.bp-stat{border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:0.79rem;display:none}
+.bp-stat.show{display:block}
+.bp-stat.normal{background:#eafaf1;border:1.5px solid var(--success)}
+.bp-stat.elevated{background:#fffde7;border:1.5px solid var(--warn)}
+.bp-stat.high{background:#fff0f0;border:1.5px solid var(--red)}
+.bp-stat-t{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.84rem;margin-bottom:3px}
+.bp-entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.77rem}
+.bp-entry:last-child{border-bottom:none}
+.bp-rdg{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.86rem}
+.bp-dt{color:var(--muted);font-size:0.68rem}
+.bp-badge{padding:3px 9px;border-radius:20px;font-size:0.65rem;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.bp-badge.normal{background:#eafaf1;color:var(--success)}
+.bp-badge.elevated{background:#fff8e1;color:#c17f00}
+.bp-badge.stage1{background:#fff3e0;color:#e65100}
+.bp-badge.stage2{background:#ffebee;color:var(--red)}
+.bpref-row{display:flex;justify-content:space-between;padding:6px 0;font-size:0.76rem;border-bottom:1px solid var(--border)}
+.bpref-row:last-child{border-bottom:none}
+
+/* Reminders */
+.rem-item{background:var(--grey);border-radius:11px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.ri-l{display:flex;align-items:center;gap:10px}
+.ri-icon{font-size:1.25rem}
+.ri-lbl{font-family:'Space Grotesk',sans-serif;font-size:0.79rem;font-weight:700}
+.ri-sub{font-size:0.68rem;color:var(--muted);margin-top:1px}
+.tog-sw{position:relative;width:40px;height:22px;flex-shrink:0}
+.tog-sw input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:var(--border);border-radius:22px;transition:0.3s}
+.tog-sl::before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:white;border-radius:50%;transition:0.3s}
+.tog-sw input:checked+.tog-sl{background:var(--red)}
+.tog-sw input:checked+.tog-sl::before{transform:translateX(18px)}
+.time-exp{display:none;padding:0 4px 10px}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tfl{font-size:0.69rem;font-weight:600;font-family:'Space Grotesk',sans-serif;color:var(--muted);display:block;margin-bottom:4px}
+.tfi{width:100%;padding:8px 10px;border:2px solid var(--border);border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:0.81rem;outline:none;transition:border-color 0.15s;appearance:none}
+.tfi:focus{border-color:var(--red)}
+.sav-msg{background:#eafaf1;border:1.5px solid var(--success);border-radius:8px;padding:9px 12px;font-size:0.76rem;color:var(--success);font-weight:600;font-family:'Space Grotesk',sans-serif;display:none;margin-top:9px}
+.sav-msg.show{display:block}
+
+/* Risk score */
+.risk-meter{text-align:center;padding:14px 0}
+.risk-circle{width:96px;height:96px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 10px;border:6px solid var(--border);transition:all 0.5s}
+.risk-circle.low{border-color:var(--success);background:#f0fff4}
+.risk-circle.moderate{border-color:var(--warn);background:#fffbf0}
+.risk-circle.high{border-color:var(--red);background:#fff0f0}
+.risk-num{font-family:'Space Grotesk',sans-serif;font-size:1.7rem;font-weight:700}
+.risk-of{font-size:0.6rem;color:var(--muted);font-weight:600;font-family:'Space Grotesk',sans-serif}
+.risk-lv{font-family:'Space Grotesk',sans-serif;font-size:0.86rem;font-weight:700;margin-bottom:5px}
+.risk-adv{font-size:0.76rem;color:var(--muted);margin-bottom:12px;line-height:1.5;max-width:320px;margin-left:auto;margin-right:auto}
+.rf-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.rf-item{background:var(--grey);border-radius:9px;padding:8px 10px}
+.rf-lbl{font-size:0.65rem;color:var(--muted);font-weight:600;font-family:'Space Grotesk',sans-serif;margin-bottom:2px}
+.rf-val{font-family:'Space Grotesk',sans-serif;font-size:0.79rem;font-weight:700}
+
+/* Library */
+.lib-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}
+.filt-btn{padding:5px 12px;border:2px solid var(--border);border-radius:20px;font-size:0.71rem;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer;background:var(--white);color:var(--muted);transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+.filt-btn.active{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+.lib-grid{display:flex;flex-direction:column;gap:10px}
+.lib-card{background:var(--white);border:1px solid var(--border);border-radius:11px;padding:13px;display:flex;gap:11px;align-items:flex-start;transition:border-color 0.15s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lib-card:hover,.lib-card:active{border-color:var(--red)}
+.lib-thumb{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.lib-thumb.article{background:#e8f4fd}.lib-thumb.video{background:#ffeef0}.lib-thumb.pdf{background:#fff3e0}
+.lib-type{font-size:0.61rem;font-weight:700;font-family:'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px}
+.lib-type.article{color:#2980b9}.lib-type.video{color:var(--red)}.lib-type.pdf{color:#e67e22}
+.lib-title{font-family:'Space Grotesk',sans-serif;font-size:0.81rem;font-weight:700;line-height:1.3;margin-bottom:2px}
+.lib-desc{font-size:0.71rem;color:var(--muted);line-height:1.4}
+.lib-tag{display:inline-block;margin-top:4px;padding:2px 7px;background:var(--grey);border-radius:9px;font-size:0.61rem;font-weight:600;font-family:'Space Grotesk',sans-serif;color:var(--muted)}
+
+/* PWA install banner */
+.install-banner{background:var(--dark);color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;display:none}
+.install-banner.show{display:flex}
+.ib-text{font-size:0.78rem;line-height:1.4}
+.ib-text strong{font-family:'Space Grotesk',sans-serif}
+.ib-btn{background:var(--red);color:white;border:none;border-radius:8px;padding:8px 14px;font-family:'Space Grotesk',sans-serif;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.ib-close{background:none;border:none;color:#aab;cursor:pointer;font-size:1rem;padding:4px}
+</style>
+</head>
+<body>
+
+<!-- ===== SPLASH SCREEN ===== -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-bg"></div>
+  <div class="splash-illustration">
+    <div class="splash-circles">
+      <div class="splash-circle sc1"></div>
+      <div class="splash-circle sc2"></div>
+      <div class="splash-circle sc3">
+        <svg class="splash-pulse-svg" width="44" height="44" viewBox="0 0 40 40" fill="none">
+          <path d="M2 20 L10 20 L14 8 L18 30 L22 16 L26 24 L30 20 L38 20" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="splash-icons">
+      <div class="splash-icon-badge">🩺</div>
+      <div class="splash-icon-badge">❤️</div>
+      <div class="splash-icon-badge">🧠</div>
+      <div class="splash-icon-badge">💊</div>
+    </div>
+  </div>
+  <div class="splash-bottom">
+    <div class="splash-dots">
+      <div class="splash-dot active"></div>
+      <div class="splash-dot"></div>
+      <div class="splash-dot"></div>
+    </div>
+    <div class="splash-tag">🇳🇬 Built for Nigeria</div>
+    <h1>Your Heart.<br>Your Health.<br><span>STROKEGUARD AI.</span></h1>
+    <p>Free community health tool for stroke awareness, hypertension tracking, and emergency response. Built by STROKEGUARD_NG.</p>
+    <div class="splash-btn-group">
+      <button class="btn-splash-primary" onclick="showScreen('screen-signup')">Create Free Account</button>
+      <button class="btn-splash-secondary" onclick="showScreen('screen-login')">I Already Have an Account</button>
+    </div>
+    <div class="splash-footer">By continuing, you agree to our Terms &amp; Privacy Policy</div>
+  </div>
+</div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="screen-login" class="screen">
+  <div class="auth-topbar">
+    <svg width="26" height="26" viewBox="0 0 40 40" fill="none"><path d="M2 20 L10 20 L14 8 L18 30 L22 16 L26 24 L30 20 L38 20" stroke="#C0392B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="auth-brand">STROKEGUARD <span>AI</span></div>
+  </div>
+  <div class="auth-scroll">
+    <div class="auth-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none"><path d="M2 20 L10 20 L14 8 L18 30 L22 16 L26 24 L30 20 L38 20" stroke="#C0392B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>STROKEGUARD <span>AI</span></h2>
+        <p>Welcome back. Log in to continue.</p>
+      </div>
+      <div class="err-box" id="loginErr">Incorrect email or password. Please try again.</div>
+      <div class="f"><label>Email address</label><input type="email" id="l-email" placeholder="you@example.com"/></div>
+      <div class="f">
+        <label>Password</label>
+        <div class="pw-wrap"><input type="password" id="l-pw" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()"/><button type="button" class="pw-toggle" onclick="togglePw('l-pw',this)">👁</button></div>
+      </div>
+      <div style="text-align:right;margin-bottom:12px;"><a style="font-size:0.77rem;color:var(--red);font-weight:600;cursor:pointer;">Forgot password?</a></div>
+      <button class="btn-p" onclick="doLogin()">Log In →</button>
+      <div class="link-row">Don't have an account? <a onclick="showScreen('screen-signup')">Sign up free</a></div>
+      <div class="link-row" style="margin-top:6px;"><a onclick="showScreen('screen-splash')">← Back</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SIGNUP SCREEN ===== -->
+<div id="screen-signup" class="screen">
+  <div class="auth-topbar">
+    <svg width="26" height="26" viewBox="0 0 40 40" fill="none"><path d="M2 20 L10 20 L14 8 L18 30 L22 16 L26 24 L30 20 L38 20" stroke="#C0392B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="auth-brand">STROKEGUARD <span>AI</span></div>
+  </div>
+  <div class="auth-scroll">
+    <div class="auth-card">
+      <!-- Progress -->
+      <div class="ob-progress" id="ob-prog" style="display:none">
+        <div class="ob-steps">
+          <div class="ob-dot active" id="d1">1</div><div class="ob-line" id="l1"></div>
+          <div class="ob-dot" id="d2">2</div><div class="ob-line" id="l2"></div>
+          <div class="ob-dot" id="d3">3</div><div class="ob-line" id="l3"></div>
+          <div class="ob-dot" id="d4">4</div><div class="ob-line" id="l4"></div>
+          <div class="ob-dot" id="d5">5</div><div class="ob-line" id="l5"></div>
+          <div class="ob-dot" id="d6">6</div>
+        </div>
+        <div class="ob-prog-lbl" id="ob-prog-lbl">Step <strong>1</strong> of 6</div>
+      </div>
+
+      <!-- SP0: Entry -->
+      <div class="sp active" id="sp-0">
+        <div style="text-align:center;padding:8px 0 20px">
+          <div style="width:64px;height:64px;background:var(--dark);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none"><path d="M2 20 L10 20 L14 8 L18 30 L22 16 L26 24 L30 20 L38 20" stroke="#C0392B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:8px">Create Your Account</h2>
+          <p style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:22px">Join thousands of Nigerians taking charge of their heart health. Free forever.</p>
+          <div style="background:var(--grey);border-radius:12px;padding:13px 15px;text-align:left;margin-bottom:22px">
+            <div style="display:flex;align-items:center;gap:9px;font-size:0.79rem;padding:5px 0;border-bottom:1px solid var(--border)"><span>🔍</span> Stroke symptom checker</div>
+            <div style="display:flex;align-items:center;gap:9px;font-size:0.79rem;padding:5px 0;border-bottom:1px solid var(--border)"><span>🩸</span> Daily BP log & tracking</div>
+            <div style="display:flex;align-items:center;gap:9px;font-size:0.79rem;padding:5px 0;border-bottom:1px solid var(--border)"><span>💬</span> AI health assistant</div>
+            <div style="display:flex;align-items:center;gap:9px;font-size:0.79rem;padding:5px 0"><span>📊</span> Personal risk score</div>
+          </div>
+          <button class="btn-p" onclick="spGoTo(1)">Get Started →</button>
+          <div class="link-row">Already have an account? <a onclick="showScreen('screen-login')">Log in</a></div>
+          <div class="link-row" style="margin-top:6px;"><a onclick="showScreen('screen-splash')">← Back</a></div>
+        </div>
+      </div>
+
+      <!-- SP1: Name & Email -->
+      <div class="sp" id="sp-1">
+        <div class="step-title">Your details 👋</div>
+        <div class="step-sub">Create your account. We'll send a verification code to confirm.</div>
+        <div class="f"><label>First name</label><input type="text" id="s-fn" placeholder="e.g. Abul Khayr"/><div class="f-err" id="e-fn">Enter your first name</div></div>
+        <div class="f"><label>Last name</label><input type="text" id="s-ln" placeholder="e.g. Adeyemi"/><div class="f-err" id="e-ln">Enter your last name</div></div>
+        <div class="f"><label>Email address</label><input type="email" id="s-em" placeholder="you@example.com"/><div class="f-err" id="e-em">Enter a valid email</div></div>
+        <div class="f"><label>Phone number <span class="opt">(optional)</span></label><input type="tel" id="s-ph" placeholder="e.g. 08012345678"/></div>
+        <div class="f">
+          <label>Password</label>
+          <div class="pw-wrap"><input type="password" id="s-pw" placeholder="Create a password" oninput="checkPwStr(this.value)"/><button type="button" class="pw-toggle" onclick="togglePw('s-pw',this)">👁</button></div>
+          <div class="pw-strength"><div class="pw-bar" id="pw-bar"></div></div>
+          <div class="pw-lbl" id="pw-lbl"></div>
+          <div class="f-err" id="e-pw">Password must be at least 8 characters</div>
+        </div>
+        <div class="f">
+          <label>Confirm password</label>
+          <div class="pw-wrap"><input type="password" id="s-pw2" placeholder="Re-enter password"/><button type="button" class="pw-toggle" onclick="togglePw('s-pw2',this)">👁</button></div>
+          <div class="f-err" id="e-pw2">Passwords do not match</div>
+        </div>
+        <button class="btn-p" onclick="validateSp1()">Send Verification Code →</button>
+        <button class="btn-b" onclick="spGoTo(0)">← Back</button>
+      </div>
+
+      <!-- SP2: OTP Verification -->
+      <div class="sp" id="sp-2">
+        <div class="step-title">Verify your email 📧</div>
+        <div class="step-sub" id="otp-sub">We sent a 4-digit code to your email. Enter it below to continue.</div>
+        <div class="success-box" id="otp-sent-msg">✅ Code sent! Check your inbox (and spam folder).</div>
+        <div class="err-box" id="otp-err">Incorrect code. Please try again.</div>
+        <div class="otp-wrap">
+          <input class="otp-inp" type="number" maxlength="1" id="otp1" oninput="otpNext(this,'otp2')" onkeydown="otpBack(event,this,'')"/>
+          <input class="otp-inp" type="number" maxlength="1" id="otp2" oninput="otpNext(this,'otp3')" onkeydown="otpBack(event,this,'otp1')"/>
+          <input class="otp-inp" type="number" maxlength="1" id="otp3" oninput="otpNext(this,'otp4')" onkeydown="otpBack(event,this,'otp2')"/>
+          <input class="otp-inp" type="number" maxlength="1" id="otp4" oninput="otpNext(this,'')" onkeydown="otpBack(event,this,'otp3')"/>
+        </div>
+        <div class="otp-timer">Didn't receive it? <a style="color:var(--red);font-weight:700;cursor:pointer;" onclick="resendOTP()">Resend code</a></div>
+        <button class="btn-p" onclick="verifyOTP()" style="margin-top:16px;">Verify & Continue →</button>
+        <button class="btn-b" onclick="spGoTo(1)">← Back</button>
+      </div>
+
+      <!-- SP3: Age & Gender -->
+      <div class="sp" id="sp-3">
+        <div class="step-title">About you</div>
+        <div class="step-sub">Helps us give accurate health info based on your profile.</div>
+        <div class="f-row">
+          <div class="f"><label>Age</label><input type="number" id="s-age" placeholder="e.g. 24" min="1" max="120"/><div class="f-err" id="e-age">Enter valid age</div></div>
+          <div class="f"><label>Gender</label><div class="sel-wrap"><select id="s-gen"><option value="">Select</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select></div><div class="f-err" id="e-gen">Please select</div></div>
+        </div>
+        <button class="btn-p" onclick="validateSp3()">Continue →</button>
+        <button class="btn-b" onclick="spGoTo(2)">← Back</button>
+      </div>
+
+      <!-- SP4: Location -->
+      <div class="sp" id="sp-4">
+        <div class="step-title">Where are you based? 📍</div>
+        <div class="step-sub">We use this to connect you with local health resources.</div>
+        <div class="f">
+          <label>State</label>
+          <div class="sel-wrap">
+            <select id="s-st">
+              <option value="">Select state</option>
+              <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option><option>Anambra</option><option>Bauchi</option><option>Bayelsa</option><option>Benue</option><option>Borno</option><option>Cross River</option><option>Delta</option><option>Ebonyi</option><option>Edo</option><option>Ekiti</option><option>Enugu</option><option>FCT – Abuja</option><option>Gombe</option><option>Imo</option><option>Jigawa</option><option>Kaduna</option><option>Kano</option><option>Katsina</option><option>Kebbi</option><option>Kogi</option><option>Kwara</option><option>Lagos</option><option>Nasarawa</option><option>Niger</option><option>Ogun</option><option>Ondo</option><option>Osun</option><option>Oyo</option><option>Plateau</option><option>Rivers</option><option>Sokoto</option><option>Taraba</option><option>Yobe</option><option>Zamfara</option>
+            </select>
+          </div>
+          <div class="f-err" id="e-st">Please select your state</div>
+        </div>
+        <div class="f"><label>LGA / City <span class="opt">(optional)</span></label><input type="text" id="s-lga" placeholder="e.g. Osogbo, Ile-Ife"/></div>
+        <button class="btn-p" onclick="validateSp4()">Continue →</button>
+        <button class="btn-b" onclick="spGoTo(3)">← Back</button>
+      </div>
+
+      <!-- SP5: Medical History -->
+      <div class="sp" id="sp-5">
+        <div class="step-title">Your health background 🩺</div>
+        <div class="step-sub">Select anything that applies. Private & used only to personalise your experience.</div>
+        <div class="toggle-grid">
+          <div class="tc" data-val="hypertension" onclick="togMed(this)"><div class="ti">🩸</div><div class="tl">High blood pressure</div></div>
+          <div class="tc" data-val="diabetes" onclick="togMed(this)"><div class="ti">🍬</div><div class="tl">Diabetes</div></div>
+          <div class="tc" data-val="stroke-history" onclick="togMed(this)"><div class="ti">🧠</div><div class="tl">Previous stroke / TIA</div></div>
+          <div class="tc" data-val="heart-disease" onclick="togMed(this)"><div class="ti">❤️</div><div class="tl">Heart disease</div></div>
+          <div class="tc" data-val="smoking" onclick="togMed(this)"><div class="ti">🚬</div><div class="tl">Smoker</div></div>
+          <div class="tc" data-val="family-history" onclick="togMed(this)"><div class="ti">👨‍👩‍👧</div><div class="tl">Family history of stroke</div></div>
+          <div class="tc" data-val="obesity" onclick="togMed(this)"><div class="ti">⚖️</div><div class="tl">Overweight / Obesity</div></div>
+          <div class="tc" data-val="none" onclick="togMed(this)"><div class="ti">✅</div><div class="tl">None of the above</div></div>
+        </div>
+        <button class="btn-p" onclick="spGoTo(6)" style="margin-top:14px">Continue →</button>
+        <button class="btn-b" onclick="spGoTo(4)">← Back</button>
+      </div>
+
+      <!-- SP6: Role -->
+      <div class="sp" id="sp-6">
+        <div class="step-title">How do you identify? 🤔</div>
+        <div class="step-sub">Helps us tailor content for you.</div>
+        <div class="role-grid">
+          <div class="rc" data-val="patient" onclick="selRole(this)"><div class="ri">🧑</div><div class="rl">Patient / Public</div><div class="rs">I want to learn about my health</div></div>
+          <div class="rc" data-val="medical-student" onclick="selRole(this)"><div class="ri">🎓</div><div class="rl">Medical Student</div><div class="rs">Studying medicine / health</div></div>
+          <div class="rc" data-val="clinician" onclick="selRole(this)"><div class="ri">👨‍⚕️</div><div class="rl">Doctor / Nurse</div><div class="rs">Practising clinician</div></div>
+          <div class="rc" data-val="caregiver" onclick="selRole(this)"><div class="ri">🤝</div><div class="rl">Caregiver</div><div class="rs">I care for someone</div></div>
+        </div>
+        <div class="f-err" id="e-role" style="margin-top:4px">Please select your role</div>
+        <button class="btn-p" onclick="validateSp6()" style="margin-top:14px">Create Account ✓</button>
+        <button class="btn-b" onclick="spGoTo(5)">← Back</button>
+      </div>
+
+      <!-- SP7: Success -->
+      <div class="sp" id="sp-7">
+        <div class="suc-wrap">
+          <div class="suc-icon">🎉</div>
+          <h2>Welcome aboard!</h2>
+          <p>Your STROKEGUARD AI account is ready. Your health journey starts now.</p>
+          <div class="sum-box" id="sp-summary"></div>
+          <button class="btn-p" onclick="launchApp()">Enter the App →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="screen-app" class="screen">
+  <!-- PWA Install Banner -->
+  <div class="install-banner" id="installBanner">
+    <div class="ib-text"><strong>Add to Home Screen</strong><br>Install STROKEGUARD AI like a native app</div>
+    <button class="ib-btn" onclick="triggerInstall()">Install</button>
+    <button class="ib-close" onclick="document.getElementById('installBanner').classList.remove('show')">✕</button>
+  </div>
+
+  <div class="app-header">
+    <div class="app-hdr-l">
+      <svg width="24" height="24" viewBox="0 0 40 40" fill="none"><path d="M2 20 L10 20 L14 8 L18 30 L22 16 L26 24 L30 20 L38 20" stroke="#C0392B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><div class="app-brand">STROKEGUARD <span>AI</span></div><div class="app-sub" id="app-sub">Welcome 👋</div></div>
+    </div>
+    <a class="emg-pill" href="tel:+2347012000479">🚨 Emergency</a>
+  </div>
+
+  <div class="emg-banner" id="emgBanner">
+    <div>
+      <div class="emg-lbl">STROKEGUARD_NG Emergency Line</div>
+      <div class="emg-num">📞 07012000479</div>
+      <div class="emg-lbl" style="font-size:0.69rem;margin-top:2px">Also call <strong>112</strong> for national emergencies</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="tel:+2347012000479" class="emg-call">📞 Call Now</a>
+      <button class="emg-close" onclick="document.getElementById('emgBanner').classList.remove('show')">✕</button>
+    </div>
+  </div>
+
+  <div class="disc">⚠️ <strong>Health education only</strong> — not a substitute for medical advice. Emergency? Call 112 now.</div>
+
+  <div class="app-tabs">
+    <button class="tab-btn active" onclick="switchTab('sym',this)">🔍 Symptoms</button>
+    <button class="tab-btn" onclick="switchTab('chat',this)">💬 Ask AI</button>
+    <button class="tab-btn" onclick="switchTab('bp',this)">🩸 BP Log</button>
+    <button class="tab-btn" onclick="switchTab('remind',this)">⏰ Reminders</button>
+    <button class="tab-btn" onclick="switchTab('risk',this)">📊 Risk Score</button>
+    <button class="tab-btn" onclick="switchTab('lib',this)">📚 Library</button>
+  </div>
+
+  <!-- SYMPTOM CHECKER -->
+  <div id="tab-sym" class="tab-panel active">
+    <div class="ac">
+      <div class="card">
+        <div class="ct">What are you experiencing?</div>
+        <div class="cs">Select all symptoms that apply. Be honest — it could save your life.</div>
+        <div class="sym-grid">
+          <div class="sym-card" data-sev="critical" onclick="togSym(this)"><span class="sym-icon">😶</span><div><div class="sym-lbl">Face drooping</div><div class="sym-sub">One side numb or drooping</div></div></div>
+          <div class="sym-card" data-sev="critical" onclick="togSym(this)"><span class="sym-icon">💪</span><div><div class="sym-lbl">Arm weakness</div><div class="sym-sub">One arm weak or numb</div></div></div>
+          <div class="sym-card" data-sev="critical" onclick="togSym(this)"><span class="sym-icon">🗣️</span><div><div class="sym-lbl">Speech difficulty</div><div class="sym-sub">Slurred or lost speech</div></div></div>
+          <div class="sym-card" data-sev="critical" onclick="togSym(this)"><span class="sym-icon">🤯</span><div><div class="sym-lbl">Sudden severe headache</div><div class="sym-sub">Worst headache of your life</div></div></div>
+          <div class="sym-card" data-sev="critical" onclick="togSym(this)"><span class="sym-icon">👁️</span><div><div class="sym-lbl">Vision problems</div><div class="sym-sub">Blurred or lost vision</div></div></div>
+          <div class="sym-card" data-sev="critical" onclick="togSym(this)"><span class="sym-icon">🤸</span><div><div class="sym-lbl">Loss of balance</div><div class="sym-sub">Sudden dizziness</div></div></div>
+          <div class="sym-card" data-sev="warning" onclick="togSym(this)"><span class="sym-icon">🩸</span><div><div class="sym-lbl">High BP reading</div><div class="sym-sub">140/90 mmHg or higher</div></div></div>
+          <div class="sym-card" data-sev="warning" onclick="togSym(this)"><span class="sym-icon">❤️</span><div><div class="sym-lbl">Chest tightness</div><div class="sym-sub">Pressure or pain in chest</div></div></div>
+          <div class="sym-card" data-sev="warning" onclick="togSym(this)"><span class="sym-icon">😮‍💨</span><div><div class="sym-lbl">Shortness of breath</div><div class="sym-sub">Difficulty breathing at rest</div></div></div>
+          <div class="sym-card" data-sev="warning" onclick="togSym(this)"><span class="sym-icon">🩹</span><div><div class="sym-lbl">Frequent nosebleeds</div><div class="sym-sub">Recurring without injury</div></div></div>
+          <div class="sym-card" data-sev="moderate" onclick="togSym(this)"><span class="sym-icon">😣</span><div><div class="sym-lbl">Persistent headache</div><div class="sym-sub">Dull, recurring headaches</div></div></div>
+          <div class="sym-card" data-sev="moderate" onclick="togSym(this)"><span class="sym-icon">😴</span><div><div class="sym-lbl">Unusual fatigue</div><div class="sym-sub">Extreme tiredness</div></div></div>
+        </div>
+        <button class="abp" id="checkBtn" onclick="checkSymptoms()" disabled>Check My Symptoms</button>
+        <div class="res-box" id="resBox"><h3 id="resTitle"></h3><div id="resContent"></div><button class="rst-btn" onclick="resetChecker()">Check again</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHATBOT -->
+  <div id="tab-chat" class="tab-panel">
+    <div class="ac">
+      <div class="card" style="padding-bottom:12px">
+        <div class="chat-wrap">
+          <div class="chat-msgs" id="chatMsgs">
+            <div class="msg bot"><div class="msg-av">🩺</div><div class="msg-bub">Hello! I'm your STROKEGUARD AI assistant. Ask me anything about <strong>stroke</strong>, <strong>hypertension</strong>, blood pressure, or prevention. 💙</div></div>
+          </div>
+          <div class="qp" id="qp">
+            <button class="qb" onclick="sendQuick('What is the FAST test for stroke?')">FAST test?</button>
+            <button class="qb" onclick="sendQuick('What is a normal blood pressure?')">Normal BP?</button>
+            <button class="qb" onclick="sendQuick('What foods lower blood pressure?')">Foods to avoid?</button>
+            <button class="qb" onclick="sendQuick('How can I prevent stroke?')">Prevent stroke?</button>
+            <button class="qb" onclick="sendQuick('What do I do if someone is having a stroke?')">Stroke emergency?</button>
+          </div>
+          <div class="chat-input-row">
+            <textarea class="chat-inp" id="chatInp" placeholder="Ask about stroke or hypertension..." rows="1" onkeydown="handleKey(event)" oninput="autoRes(this)"></textarea>
+            <button class="send-btn" id="sendBtn" onclick="sendMsg()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BP LOG -->
+  <div id="tab-bp" class="tab-panel">
+    <div class="ac">
+      <div class="card">
+        <div class="ct">Log Your Blood Pressure 🩸</div>
+        <div class="cs">Enter today's reading from your home cuff.</div>
+        <div class="bp-boxes">
+          <div class="bp-box"><label>Systolic</label><input class="bp-inp" type="number" id="sys" placeholder="120" min="60" max="250"/><div class="bp-unit">upper (mmHg)</div></div>
+          <div class="bp-box"><label>Diastolic</label><input class="bp-inp" type="number" id="dia" placeholder="80" min="40" max="150"/><div class="bp-unit">lower (mmHg)</div></div>
+        </div>
+        <div class="af"><label>Pulse (bpm) <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="number" id="pulse" placeholder="e.g. 72"/></div>
+        <div class="af"><label>Note <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="text" id="bpNote" placeholder="e.g. morning reading, after exercise"/></div>
+        <div class="bp-stat" id="bpStat"><div class="bp-stat-t" id="bpStatT"></div><div id="bpStatD" style="font-size:0.77rem;margin-top:2px"></div></div>
+        <button class="abp" onclick="logBP()">Save Reading</button>
+      </div>
+      <div class="card" id="bpLogCard" style="display:none">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:0.83rem;font-weight:700;margin-bottom:9px">Recent Readings</div>
+        <div id="bpEntries"></div>
+      </div>
+      <div class="card">
+        <div class="ct">BP Reference</div>
+        <div class="bpref-row"><span>✅ Normal</span><strong>Below 120/80</strong></div>
+        <div class="bpref-row"><span>⚠️ Elevated</span><strong>120–129 / &lt;80</strong></div>
+        <div class="bpref-row"><span>🟠 Stage 1</span><strong>130–139 / 80–89</strong></div>
+        <div class="bpref-row"><span>🔴 Stage 2</span><strong>140+ / 90+</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REMINDERS -->
+  <div id="tab-remind" class="tab-panel">
+    <div class="ac">
+      <div class="card">
+        <div class="ct">Health Reminders ⏰</div>
+        <div class="cs">Set daily nudges to keep your health on track.</div>
+        <div class="rem-item"><div class="ri-l"><div class="ri-icon">💊</div><div><div class="ri-lbl">Medication</div><div class="ri-sub">Take your pills on time</div></div></div><label class="tog-sw"><input type="checkbox" id="t-pill" onchange="togTime('pill')"/><span class="tog-sl"></span></label></div>
+        <div class="time-exp" id="ex-pill"><div class="time-row"><div><label class="tfl">Morning dose</label><input type="time" class="tfi" value="07:00"/></div><div><label class="tfl">Evening dose (opt)</label><input type="time" class="tfi"/></div></div></div>
+        <div class="rem-item"><div class="ri-l"><div class="ri-icon">💧</div><div><div class="ri-lbl">Water Nudge</div><div class="ri-sub">Stay hydrated</div></div></div><label class="tog-sw"><input type="checkbox" id="t-water" onchange="togTime('water')"/><span class="tog-sl"></span></label></div>
+        <div class="time-exp" id="ex-water"><div class="time-row"><div><label class="tfl">Start</label><input type="time" class="tfi" value="07:00"/></div><div><label class="tfl">End</label><input type="time" class="tfi" value="21:00"/></div></div></div>
+        <div class="rem-item"><div class="ri-l"><div class="ri-icon">🚶</div><div><div class="ri-lbl">Walk Reminder</div><div class="ri-sub">Get up and move</div></div></div><label class="tog-sw"><input type="checkbox" id="t-walk" onchange="togTime('walk')"/><span class="tog-sl"></span></label></div>
+        <div class="time-exp" id="ex-walk"><div class="time-row"><div><label class="tfl">Start time</label><input type="time" class="tfi" value="09:00"/></div><div><label class="tfl">Every</label><select class="tfi"><option>1 hour</option><option>1.5 hours</option><option>2 hours</option></select></div></div></div>
+        <div class="rem-item"><div class="ri-l"><div class="ri-icon">🩸</div><div><div class="ri-lbl">BP Check</div><div class="ri-sub">Log your BP daily</div></div></div><label class="tog-sw"><input type="checkbox" id="t-bp" onchange="togTime('bp')"/><span class="tog-sl"></span></label></div>
+        <div class="time-exp" id="ex-bp"><div class="time-row"><div><label class="tfl">Reminder time</label><input type="time" class="tfi" value="08:00"/></div></div></div>
+        <button class="abp" onclick="saveRem()" style="margin-top:8px">Save Reminders</button>
+        <div class="sav-msg" id="savMsg">✅ Reminders saved!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RISK SCORE -->
+  <div id="tab-risk" class="tab-panel">
+    <div class="ac">
+      <div class="card">
+        <div class="ct">Stroke Risk Score 📊</div>
+        <div class="cs">Pre-filled from your profile. Update and recalculate anytime.</div>
+        <div class="af-row" style="margin-bottom:11px">
+          <div class="af"><label>Age</label><input type="number" id="r-age" placeholder="e.g. 35"/></div>
+          <div class="af"><label>Gender</label><div class="asel"><select id="r-gen" style="width:100%;padding:10px 13px;border:2px solid var(--border);border-radius:10px;font-family:Inter,sans-serif;font-size:0.82rem;outline:none;background:white;appearance:none"><option value="">Select</option><option>Male</option><option>Female</option></select></div></div>
+        </div>
+        <div class="af"><label>Systolic BP (mmHg)</label><input type="number" id="r-bp" placeholder="e.g. 130"/></div>
+        <div class="af-row" style="margin-bottom:11px">
+          <div class="af"><label>Smoker?</label><div class="asel"><select id="r-sm" style="width:100%;padding:10px 13px;border:2px solid var(--border);border-radius:10px;font-size:0.82rem;outline:none;background:white;appearance:none"><option value="no">No</option><option value="yes">Yes</option></select></div></div>
+          <div class="af"><label>Diabetes?</label><div class="asel"><select id="r-db" style="width:100%;padding:10px 13px;border:2px solid var(--border);border-radius:10px;font-size:0.82rem;outline:none;background:white;appearance:none"><option value="no">No</option><option value="yes">Yes</option></select></div></div>
+        </div>
+        <div class="af-row">
+          <div class="af"><label>Heart disease?</label><div class="asel"><select id="r-ht" style="width:100%;padding:10px 13px;border:2px solid var(--border);border-radius:10px;font-size:0.82rem;outline:none;background:white;appearance:none"><option value="no">No</option><option value="yes">Yes</option></select></div></div>
+          <div class="af"><label>Family history?</label><div class="asel"><select id="r-fh" style="width:100%;padding:10px 13px;border:2px solid var(--border);border-radius:10px;font-size:0.82rem;outline:none;background:white;appearance:none"><option value="no">No</option><option value="yes">Yes</option></select></div></div>
+        </div>
+        <button class="abp" onclick="calcRisk()">Calculate My Risk</button>
+      </div>
+      <div class="card" id="riskRes" style="display:none">
+        <div class="risk-meter">
+          <div class="risk-circle" id="riskCirc"><div class="risk-num" id="riskN">—</div><div class="risk-of">/ 100</div></div>
+          <div class="risk-lv" id="riskLv"></div>
+          <div class="risk-adv" id="riskAdv"></div>
+        </div>
+        <div class="rf-grid" id="rfGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIBRARY -->
+  <div id="tab-lib" class="tab-panel">
+    <div class="ac">
+      <div class="card">
+        <div class="ct">Resource Library 📚</div>
+        <div class="cs">Tap any resource to ask the AI about it instantly.</div>
+        <div class="lib-filters">
+          <button class="filt-btn active" onclick="filtLib('all',this)">All</button>
+          <button class="filt-btn" onclick="filtLib('article',this)">Articles</button>
+          <button class="filt-btn" onclick="filtLib('video',this)">Videos</button>
+          <button class="filt-btn" onclick="filtLib('pdf',this)">PDFs</button>
+          <button class="filt-btn" onclick="filtLib('stroke',this)">Stroke</button>
+          <button class="filt-btn" onclick="filtLib('hypertension',this)">Hypertension</button>
+        </div>
+        <div class="lib-grid" id="libGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== EmailJS — REPLACE THESE 3 VALUES WITH YOURS FROM emailjs.com =====
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';   // Account > API Keys
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // Email Services tab
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // Email Templates tab
+// =========================================================================
+try{ emailjs.init({publicKey: EMAILJS_PUBLIC_KEY}); } catch(e){}
+
+
+// ===== USER STATE =====
+const U={fn:'',ln:'',em:'',pw:'',ph:'',age:0,gender:'',state:'',med:[],role:'',roleLabel:''};
+let otpCode='';
+
+// ===== SCREEN =====
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ===== PASSWORD =====
+function togglePw(id,btn){
+  const i=document.getElementById(id);
+  i.type=i.type==='password'?'text':'password';
+  btn.textContent=i.type==='password'?'👁':'🙈';
+}
+function checkPwStr(v){
+  const bar=document.getElementById('pw-bar'),lbl=document.getElementById('pw-lbl');
+  if(!v){bar.className='pw-bar';lbl.textContent='';lbl.className='pw-lbl';return}
+  const score=[v.length>=8,/[A-Z]/.test(v),/[0-9]/.test(v),/[^A-Za-z0-9]/.test(v),v.length>=10].filter(Boolean).length;
+  const cls=score<=2?'weak':score<=3?'fair':'strong';
+  const txt=score<=2?'Weak':score<=3?'Fair':'Strong ✓';
+  bar.className='pw-bar '+cls;lbl.textContent=txt;lbl.className='pw-lbl '+cls;
+}
+
+// ===== LOGIN =====
+function doLogin(){
+  const em=document.getElementById('l-em')||document.getElementById('l-email');
+  const pw=document.getElementById('l-pw');
+  const errEl=document.getElementById('loginErr');
+  const email=em?em.value.trim():'';
+  if(email===U.em&&pw.value===U.pw){
+    errEl.classList.remove('show');
+    launchApp();
+  } else {
+    errEl.classList.add('show');
+  }
+}
+
+// ===== SIGNUP STEPS =====
+const spLabels=['','Details & Password','Email Verification','Age & Gender','Location','Medical History','Your Role'];
+
+function spGoTo(n){
+  document.querySelectorAll('.sp').forEach(p=>p.classList.remove('active'));
+  document.getElementById('sp-'+n).classList.add('active');
+  const bar=document.getElementById('ob-prog');
+  if(n>=1&&n<=6){
+    bar.style.display='block';
+    updateSpProg(n);
+  } else { bar.style.display='none'; }
+  window.scrollTo(0,0);
+}
+
+function updateSpProg(n){
+  for(let i=1;i<=6;i++){
+    const dot=document.getElementById('d'+i);
+    dot.className='ob-dot';
+    if(i<n){dot.classList.add('done');dot.textContent='✓';}
+    else if(i===n){dot.classList.add('active');dot.textContent=i;}
+    else{dot.textContent=i;}
+    if(i<6){const ln=document.getElementById('l'+i);ln.className='ob-line'+(i<n?' done':'');}
+  }
+  document.getElementById('ob-prog-lbl').innerHTML='Step <strong>'+n+'</strong> of 6 — '+spLabels[n];
+}
+
+function showFErr(id,show){
+  const el=document.getElementById('e-'+id);
+  const inp=document.getElementById('s-'+id);
+  if(el)el.classList.toggle('show',show);
+  if(inp)inp.classList.toggle('err',show);
+}
+
+function validateSp1(){
+  const fn=document.getElementById('s-fn').value.trim();
+  const ln=document.getElementById('s-ln').value.trim();
+  const em=document.getElementById('s-em').value.trim();
+  const pw=document.getElementById('s-pw').value;
+  const pw2=document.getElementById('s-pw2').value;
+  const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+  const pwOk=pw.length>=8;
+  const pw2Ok=pw===pw2;
+  showFErr('fn',!fn);showFErr('ln',!ln);showFErr('em',!emOk);
+  showFErr('pw',!pwOk);showFErr('pw2',!pw2Ok);
+  if(fn&&ln&&emOk&&pwOk&&pw2Ok){
+    U.fn=fn;U.ln=ln;U.em=em;U.pw=pw;
+    U.ph=document.getElementById('s-ph').value.trim();
+    sendOTP();
+  }
+}
+
+// ===== OTP =====
+function generateOTP(){return Math.floor(1000+Math.random()*9000).toString()}
+
+async function sendOTP(){
+  otpCode=generateOTP();
+  document.getElementById('otp-sub').textContent='We sent a 4-digit code to '+U.em+'. Enter it below.';
+  ['otp1','otp2','otp3','otp4'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('otp-err').classList.remove('show');
+  document.getElementById('otp-sent-msg').classList.remove('show');
+  spGoTo(2);
+
+  const isConfigured = EMAILJS_PUBLIC_KEY !== 'YOUR_PUBLIC_KEY';
+
+  if(isConfigured){
+    try{
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID,{
+        to_email: U.em,
+        to_name: U.fn,
+        otp_code: otpCode,
+        message: 'Your STROKEGUARD AI verification code is: '+otpCode+'. Valid for 10 minutes. Do not share this code.'
+      });
+      document.getElementById('otp-sent-msg').textContent='✅ Code sent to '+U.em+'! Check inbox & spam folder.';
+      document.getElementById('otp-sent-msg').classList.add('show');
+    } catch(err){
+      // EmailJS error — show code on screen
+      document.getElementById('otp-sent-msg').textContent='⚠️ Could not send email. Your test code is: '+otpCode;
+      document.getElementById('otp-sent-msg').classList.add('show');
+    }
+  } else {
+    // Test mode — show OTP on screen
+    document.getElementById('otp-sent-msg').textContent='🔧 Test mode (EmailJS not configured yet). Your OTP is: '+otpCode;
+    document.getElementById('otp-sent-msg').classList.add('show');
+  }
+}
+
+function resendOTP(){sendOTP()}
+
+function otpNext(el,nextId){
+  const v=el.value.toString();
+  if(v.length>1)el.value=v[v.length-1];
+  if(el.value&&nextId)document.getElementById(nextId).focus();
+}
+
+function otpBack(e,el,prevId){
+  if(e.key==='Backspace'&&!el.value&&prevId)document.getElementById(prevId).focus();
+}
+
+function verifyOTP(){
+  const entered=['otp1','otp2','otp3','otp4'].map(id=>document.getElementById(id).value).join('');
+  if(entered===otpCode){
+    document.getElementById('otp-err').classList.remove('show');
+    spGoTo(3);
+  } else {
+    document.getElementById('otp-err').classList.add('show');
+  }
+}
+
+function validateSp3(){
+  const age=document.getElementById('s-age').value.trim();
+  const gen=document.getElementById('s-gen').value;
+  const ageOk=age&&parseInt(age)>0&&parseInt(age)<120;
+  showFErr('age',!ageOk);showFErr('gen',!gen);
+  if(ageOk&&gen){U.age=parseInt(age);U.gender=gen;spGoTo(4);}
+}
+
+function validateSp4(){
+  const st=document.getElementById('s-st').value;
+  showFErr('st',!st);
+  if(st){U.state=st;spGoTo(5);}
+}
+
+function togMed(card){
+  const v=card.dataset.val;
+  if(v==='none'){document.querySelectorAll('#sp-5 .tc').forEach(c=>c.classList.remove('sel'));card.classList.add('sel');}
+  else{document.querySelector('#sp-5 [data-val="none"]')?.classList.remove('sel');card.classList.toggle('sel');}
+}
+
+function selRole(card){
+  document.querySelectorAll('.rc').forEach(c=>c.classList.remove('sel'));
+  card.classList.add('sel');
+  document.getElementById('e-role').classList.remove('show');
+}
+
+function validateSp6(){
+  const sel=document.querySelector('.rc.sel');
+  if(!sel){document.getElementById('e-role').classList.add('show');return;}
+  U.role=sel.dataset.val;
+  U.roleLabel=sel.querySelector('.rl').textContent;
+  U.med=Array.from(document.querySelectorAll('#sp-5 .tc.sel')).map(c=>c.querySelector('.tl').textContent);
+  // Prefill risk
+  document.getElementById('r-age').value=U.age;
+  document.getElementById('r-gen').value=U.gender==='Prefer not to say'?'':U.gender;
+  if(U.med.includes('Smoker'))document.getElementById('r-sm').value='yes';
+  if(U.med.includes('Diabetes'))document.getElementById('r-db').value='yes';
+  if(U.med.includes('Heart disease'))document.getElementById('r-ht').value='yes';
+  if(U.med.includes('Family history of stroke'))document.getElementById('r-fh').value='yes';
+  buildSummary();spGoTo(7);
+}
+
+function buildSummary(){
+  const med=U.med.length?U.med.join(', '):'None selected';
+  document.getElementById('sp-summary').innerHTML=
+    '<div class="sum-row"><span class="sl">Name</span><span class="sv">'+U.fn+' '+U.ln+'</span></div>'+
+    '<div class="sum-row"><span class="sl">Age / Gender</span><span class="sv">'+U.age+' yrs · '+U.gender+'</span></div>'+
+    '<div class="sum-row"><span class="sl">Location</span><span class="sv">'+U.state+'</span></div>'+
+    '<div class="sum-row"><span class="sl">Role</span><span class="sv">'+U.roleLabel+'</span></div>'+
+    '<div class="sum-row"><span class="sl">Health history</span><span class="sv">'+med+'</span></div>';
+}
+
+function launchApp(){
+  document.getElementById('app-sub').textContent='Welcome, '+U.fn+' 👋';
+  showScreen('screen-app');
+  renderLib();
+  // Show install banner after delay
+  setTimeout(()=>{
+    if(deferredPrompt)document.getElementById('installBanner').classList.add('show');
+  },3000);
+}
+
+// ===== APP TABS =====
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== EMERGENCY BANNER TOGGLE =====
+function toggleEmgBanner(){document.getElementById('emgBanner').classList.toggle('show');}
+
+// ===== SYMPTOM CHECKER =====
+function togSym(card){
+  card.classList.toggle('sel');
+  document.getElementById('checkBtn').disabled=document.querySelectorAll('.sym-card.sel').length===0;
+}
+
+function checkSymptoms(){
+  const sevs=Array.from(document.querySelectorAll('.sym-card.sel')).map(c=>c.dataset.sev);
+  const box=document.getElementById('resBox');
+  let lv,t,c;
+  if(sevs.includes('critical')){
+    lv='critical';t='🚨 Possible Stroke — Act Now';
+    c='<p><strong>You have selected one or more stroke warning signs.</strong> This is a medical emergency.</p><p>Use the <strong>FAST</strong> test:</p><ul><li><strong>F</strong>ace – Is one side drooping?</li><li><strong>A</strong>rm – Is one arm weak?</li><li><strong>S</strong>peech – Is it slurred?</li><li><strong>T</strong>ime – <a href="tel:+2347012000479" style="color:var(--red);font-weight:700">Call 07012000479</a> or 112 now</li></ul><p style="margin-top:8px"><strong>Every minute counts.</strong> Do not wait.</p>';
+  } else if(sevs.includes('warning')){
+    lv='warning';t='⚠️ Possible Hypertension Warning Signs';
+    c='<p>Your symptoms may suggest elevated blood pressure.</p><ul><li>Check your BP now if you have a cuff</li><li>Normal BP: below 120/80 mmHg</li><li>140/90+ needs medical attention soon</li></ul><p style="margin-top:8px">Avoid salt, stress, alcohol. See a doctor.</p>';
+  } else {
+    lv='safe';t='✅ Low-Risk Symptoms — Stay Alert';
+    c='<p>No emergency signs now, but stay vigilant.</p><ul><li>Monitor your BP regularly</li><li>Low-salt, healthy diet</li><li>Walk at least 30 mins daily</li><li>See a doctor if symptoms worsen</li></ul>';
+  }
+  box.className='res-box '+lv+' show';
+  document.getElementById('resTitle').textContent=t;
+  document.getElementById('resContent').innerHTML=c;
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function resetChecker(){
+  document.querySelectorAll('.sym-card.sel').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('checkBtn').disabled=true;
+  document.getElementById('resBox').className='res-box';
+}
+
+// ===== CHATBOT =====
+const SYS=`You are STROKEGUARD AI, a friendly health education assistant by STROKEGUARD_NG, a Nigerian community health initiative focused on stroke and hypertension prevention. Educate users about stroke (FAST test), hypertension, BP management, risk factors, prevention and emergencies. Always remind users you are educational only. In emergencies say: call 07012000479 or 112 immediately. Be warm, clear, plain language for Nigerian/African audiences. Max 4 short paragraphs. Never diagnose. Always encourage professional consultation.`;
+let chatHist=[],chatBusy=false;
+
+async function sendMsg(){
+  const inp=document.getElementById('chatInp');
+  const txt=inp.value.trim();
+  if(!txt||chatBusy)return;
+  addMsg(txt,'user');inp.value='';inp.style.height='auto';
+  document.getElementById('qp').style.display='none';
+  await getReply(txt);
+}
+function sendQuick(t){document.getElementById('chatInp').value=t;sendMsg();}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+function autoRes(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,76)+'px';}
+
+function addMsg(txt,role){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');d.className='msg '+role;
+  const a=document.createElement('div');a.className='msg-av';a.textContent=role==='bot'?'🩺':'You';
+  const b=document.createElement('div');b.className='msg-bub';
+  b.innerHTML=txt.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  d.appendChild(a);d.appendChild(b);c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+
+function showTyping(){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');d.className='msg bot';d.id='typDot';
+  const a=document.createElement('div');a.className='msg-av';a.textContent='🩺';
+  const i=document.createElement('div');i.className='typing-dots';
+  i.innerHTML='<span></span><span></span><span></span>';
+  d.appendChild(a);d.appendChild(i);c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function rmTyping(){const e=document.getElementById('typDot');if(e)e.remove();}
+
+async function getReply(txt){
+  chatBusy=true;document.getElementById('sendBtn').disabled=true;showTyping();
+  chatHist.push({role:'user',content:txt});
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:SYS,messages:chatHist})
+    });
+    const data=await r.json();
+    const reply=data.content?.[0]?.text||"Sorry, I couldn't process that.";
+    chatHist.push({role:'assistant',content:reply});
+    rmTyping();addMsg(reply,'bot');
+  } catch(e){rmTyping();addMsg('Connection error. Please try again.','bot');}
+  chatBusy=false;document.getElementById('sendBtn').disabled=false;
+}
+
+// ===== BP LOG =====
+let bpLog=[];
+function classifyBP(s,d){
+  if(s<120&&d<80)return{label:'Normal',cls:'normal',badge:'normal',adv:'Great! Your BP is healthy. Keep it up.'};
+  if(s<130&&d<80)return{label:'Elevated',cls:'elevated',badge:'elevated',adv:'Slightly elevated. Reduce salt, exercise more, monitor regularly.'};
+  if(s<140||d<90)return{label:'Stage 1 Hypertension',cls:'high',badge:'stage1',adv:'Stage 1 hypertension. Lifestyle changes important. See a doctor if it persists.'};
+  return{label:'Stage 2 Hypertension',cls:'high',badge:'stage2',adv:'⚠️ Stage 2 hypertension. Please see a doctor as soon as possible.'};
+}
+function logBP(){
+  const s=parseInt(document.getElementById('sys').value);
+  const d=parseInt(document.getElementById('dia').value);
+  if(!s||!d||s<60||d<40){alert('Please enter valid BP values.');return;}
+  const pulse=document.getElementById('pulse').value;
+  const note=document.getElementById('bpNote').value;
+  const r=classifyBP(s,d);
+  bpLog.unshift({s,d,pulse,note,r,time:new Date().toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'})});
+  const sc=document.getElementById('bpStat');
+  sc.className='bp-stat '+r.cls+' show';
+  document.getElementById('bpStatT').textContent=s+'/'+d+' mmHg — '+r.label;
+  document.getElementById('bpStatD').textContent=r.adv;
+  document.getElementById('sys').value='';document.getElementById('dia').value='';
+  document.getElementById('pulse').value='';document.getElementById('bpNote').value='';
+  renderBPLog();
+}
+function renderBPLog(){
+  if(!bpLog.length)return;
+  document.getElementById('bpLogCard').style.display='block';
+  document.getElementById('bpEntries').innerHTML=bpLog.slice(0,7).map(e=>
+    '<div class="bp-entry"><div><div class="bp-rdg">'+e.s+'/'+e.d+' mmHg'+(e.pulse?' · '+e.pulse+' bpm':'')+'</div><div class="bp-dt">'+e.time+(e.note?' · '+e.note:'')+'</div></div><span class="bp-badge '+e.r.badge+'">'+e.r.label+'</span></div>'
+  ).join('');
+}
+
+// ===== REMINDERS =====
+function togTime(k){
+  document.getElementById('ex-'+k).style.display=document.getElementById('t-'+k).checked?'block':'none';
+}
+function saveRem(){
+  const m=document.getElementById('savMsg');m.classList.add('show');
+  setTimeout(()=>m.classList.remove('show'),3000);
+}
+
+// ===== RISK SCORE =====
+function calcRisk(){
+  const age=parseInt(document.getElementById('r-age').value)||0;
+  const gen=document.getElementById('r-gen').value;
+  const bp=parseInt(document.getElementById('r-bp').value)||0;
+  const sm=document.getElementById('r-sm').value==='yes';
+  const db=document.getElementById('r-db').value==='yes';
+  const ht=document.getElementById('r-ht').value==='yes';
+  const fh=document.getElementById('r-fh').value==='yes';
+  if(!age||!bp){alert('Please enter your age and systolic BP.');return;}
+  let sc=0;
+  if(age>=55)sc+=20;else if(age>=45)sc+=12;else if(age>=35)sc+=6;else sc+=2;
+  if(gen==='Male')sc+=5;
+  if(bp>=180)sc+=25;else if(bp>=160)sc+=18;else if(bp>=140)sc+=12;else if(bp>=130)sc+=6;
+  if(sm)sc+=15;if(db)sc+=12;if(ht)sc+=14;if(fh)sc+=8;
+  sc=Math.min(sc,100);
+  document.getElementById('riskN').textContent=sc;
+  const lv=sc>=60?'high':sc>=35?'moderate':'low';
+  document.getElementById('riskCirc').className='risk-circle '+lv;
+  const lvEl=document.getElementById('riskLv'),advEl=document.getElementById('riskAdv');
+  if(lv==='high'){lvEl.textContent='🔴 High Risk';lvEl.style.color='var(--red)';advEl.textContent='Your risk profile suggests high chance of stroke. Please see a doctor urgently.';}
+  else if(lv==='moderate'){lvEl.textContent='🟠 Moderate Risk';lvEl.style.color='var(--warn)';advEl.textContent='You have some risk factors. Regular BP checks, less salt, exercise can significantly help.';}
+  else{lvEl.textContent='🟢 Low Risk';lvEl.style.color='var(--success)';advEl.textContent='Your risk is currently low. Keep healthy habits — exercise, balanced diet, no smoking.';}
+  document.getElementById('rfGrid').innerHTML=
+    '<div class="rf-item"><div class="rf-lbl">Age</div><div class="rf-val">'+age+' yrs</div></div>'+
+    '<div class="rf-item"><div class="rf-lbl">Blood Pressure</div><div class="rf-val">'+bp+' mmHg</div></div>'+
+    '<div class="rf-item"><div class="rf-lbl">Smoker</div><div class="rf-val">'+(sm?'⚠️ Yes':'✅ No')+'</div></div>'+
+    '<div class="rf-item"><div class="rf-lbl">Diabetes</div><div class="rf-val">'+(db?'⚠️ Yes':'✅ No')+'</div></div>'+
+    '<div class="rf-item"><div class="rf-lbl">Heart Disease</div><div class="rf-val">'+(ht?'⚠️ Yes':'✅ No')+'</div></div>'+
+    '<div class="rf-item"><div class="rf-lbl">Family History</div><div class="rf-val">'+(fh?'⚠️ Yes':'✅ No')+'</div></div>';
+  document.getElementById('riskRes').style.display='block';
+  document.getElementById('riskRes').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ===== RESOURCE LIBRARY =====
+const RES=[
+  {type:'article',topic:'stroke',title:'Understanding the FAST Test',desc:'Learn how to identify stroke symptoms in under 60 seconds using the FAST method.',tag:'Stroke Basics'},
+  {type:'video',topic:'stroke',title:'What Happens During a Stroke?',desc:'A 4-minute animated explainer of ischemic and hemorrhagic stroke.',tag:'Stroke Education'},
+  {type:'pdf',topic:'hypertension',title:'Hypertension Guide for Patients',desc:'A guide covering BP categories, lifestyle tips, and when to seek care.',tag:'Hypertension'},
+  {type:'article',topic:'hypertension',title:'Foods That Lower Blood Pressure',desc:'Practical dietary advice including DASH diet adapted for Nigerian food culture.',tag:'Lifestyle'},
+  {type:'video',topic:'hypertension',title:'How to Use a Home BP Cuff Correctly',desc:'Step-by-step video guide to accurate blood pressure readings at home.',tag:'BP Monitoring'},
+  {type:'pdf',topic:'stroke',title:'Stroke Survivor Recovery Checklist',desc:'A printable guide for patients and caregivers managing post-stroke rehabilitation.',tag:'Recovery'},
+  {type:'article',topic:'stroke',title:'Stroke vs TIA — What\'s the Difference?',desc:'Explains transient ischemic attacks (mini-strokes) and why they should never be ignored.',tag:'Stroke Basics'},
+  {type:'article',topic:'hypertension',title:'Exercise and High Blood Pressure',desc:'How 30 minutes of daily movement can lower your systolic BP by up to 10 mmHg.',tag:'Lifestyle'},
+  {type:'pdf',topic:'hypertension',title:'Salt Tracker — Weekly Log',desc:'A printable daily salt intake tracker to manage sodium consumption.',tag:'Tools'},
+  {type:'video',topic:'stroke',title:'Stroke Prevention in Young Nigerians',desc:'A panel discussion on rising stroke incidence among adults under 45 in Nigeria.',tag:'Nigeria Focus'},
+];
+const TICONS={article:'📰',video:'▶️',pdf:'📄'};
+let activeLib='all';
+
+function renderLib(){
+  const f=activeLib==='all'?RES:RES.filter(r=>r.type===activeLib||r.topic===activeLib);
+  document.getElementById('libGrid').innerHTML=f.map((r)=>{
+    const realIdx=RES.indexOf(r);
+    return '<div class="lib-card" onclick="openRes('+realIdx+')">'+
+    '<div class="lib-thumb '+r.type+'">'+TICONS[r.type]+'</div>'+
+    '<div><div class="lib-type '+r.type+'">'+r.type.toUpperCase()+'</div>'+
+    '<div class="lib-title">'+r.title+'</div>'+
+    '<div class="lib-desc">'+r.desc+'</div>'+
+    '<span class="lib-tag">'+r.tag+'</span></div></div>';
+  }).join('');
+}
+
+function openRes(idx){
+  const r=RES[idx];
+  if(!r)return;
+  // Switch to Ask AI tab
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-chat').classList.add('active');
+  document.querySelectorAll('.tab-btn')[1].classList.add('active');
+  document.getElementById('qp').style.display='none';
+  const prompt='Please explain this health topic to me in simple, clear terms: "'+r.title+'". '+r.desc;
+  addMsg(prompt,'user');
+  chatHist.push({role:'user',content:prompt});
+  getReply(prompt);
+  window.scrollTo(0,0);
+}
+
+function filtLib(f,btn){
+  activeLib=f;
+  document.querySelectorAll('.filt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLib();
+}
+
+// ===== PWA INSTALL =====
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+});
+function triggerInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(()=>{
+      deferredPrompt=null;
+      document.getElementById('installBanner').classList.remove('show');
+    });
+  }
+}
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBanner').classList.remove('show');
+});
+</script>
+</body>
+</html>
